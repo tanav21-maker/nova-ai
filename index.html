@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -183,9 +183,22 @@
   </div>
 
   <script>
-    let chats = JSON.parse(localStorage.getItem('nova_chats_v5') || localStorage.getItem('nova_chats_v4') || '[]');
-    let trainingRules = JSON.parse(localStorage.getItem('nova_rules_v4') || '[]');
-    let memories = JSON.parse(localStorage.getItem('nova_mems_v3') || '[]');
+    const OPEN_SCR = '<scr' + 'ipt>';
+    const OPEN_MOD = '<scr' + 'ipt type="module">';
+    const CLOSE_SCR = '</scr' + 'ipt>';
+
+    function safeParse(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    let chats = safeParse('nova_chats_v5', null) || safeParse('nova_chats_v4', []);
+    let trainingRules = safeParse('nova_rules_v4', []);
+    let memories = safeParse('nova_mems_v3', []);
     let currentId = chats[0]?.id || null;
     let mode = 'agent', pack = 'threejs', ttsOn = false, webSearch = false, busy = false;
     let attachedFile = null, attachedImage = null;
@@ -214,8 +227,8 @@
         messages: c.messages.map(m => ({ ...m, image: undefined }))
       }));
       try { localStorage.setItem('nova_chats_v5', JSON.stringify(compact)); } catch {}
-      localStorage.setItem('nova_rules_v4', JSON.stringify(trainingRules));
-      localStorage.setItem('nova_mems_v3', JSON.stringify(memories));
+      try { localStorage.setItem('nova_rules_v4', JSON.stringify(trainingRules)); } catch {}
+      try { localStorage.setItem('nova_mems_v3', JSON.stringify(memories)); } catch {}
     }
 
     function esc(s) {
@@ -258,7 +271,6 @@
       el.innerHTML = trainingRules.map(r => `<div class="rule-item"><span>• ${esc(r.text)}</span><button class="del-btn" onclick="delRule('${r.id}')">✕</button></div>`).join('');
     }
 
-    // PURE ZERO-DEPENDENCY ZIP FILE GENERATOR
     const crcTable = (() => {
       const t = new Uint32Array(256);
       for (let i = 0; i < 256; i++) {
@@ -268,11 +280,13 @@
       }
       return t;
     })();
+
     function crc32(bytes) {
       let c = 0xffffffff;
       for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
       return (c ^ 0xffffffff) >>> 0;
     }
+
     function buildZipBlob(files) {
       const enc = new TextEncoder();
       const localParts = [], centralParts = [];
@@ -305,54 +319,67 @@
     }
 
     function downloadProjectZip(projIdx) {
-      const files = projectStore[projIdx];
-      if (!files || !files.length) return;
+      const proj = projectStore[projIdx];
+      if (!proj || !proj.files.length) return;
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(buildZipBlob(files));
+      a.href = URL.createObjectURL(buildZipBlob(proj.files));
       a.download = 'nova-v5-project.zip';
       a.click();
     }
 
-    function runProjectBundle(projIdx, promptText) {
-      const files = projectStore[projIdx] || [];
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function runProjectBundle(projIdx) {
+      const proj = projectStore[projIdx];
+      if (!proj) return;
+      const files = proj.files || [];
       const htmlFile = files.find(f => /\.html?$/i.test(f.name) || f.lang === 'html');
       if (!htmlFile) return alert('No HTML entry file found in this multi-file project.');
       let bundled = htmlFile.code;
+      const closeScriptRe = new RegExp(CLOSE_SCR, 'gi');
       for (const f of files) {
         if (f === htmlFile) continue;
-        const base = f.name.split('/').pop().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const base = escapeRegex(f.name.split('/').pop());
         if (/\.css$/i.test(f.name) || f.lang === 'css') {
-          const linkRe = new RegExp(`<link[^>]*href=["'][^"']*${base}["'][^>]*>`, 'i'); if (linkRe.test(bundled)) bundled = bundled.replace(linkRe, `<style>\n${f.code}\n</style>`);
-          else bundled = bundled.replace(/<\/head>/i, `<style>\n${f.code}\n</style>\n</head>`); } else if (/\.js$/i.test(f.name) \vert{}\vert{} f.lang === 'js' \vert{}\vert{} f.lang === 'javascript') { const scrRe = new RegExp(`<script[^>]*src=["'][^"']*${base}["'][^>]*>\\s*<\\/script>`, 'i');
-          const safeCode = f.code.replace(/<\/script>/gi, '<\\/script>');
-          if (scrRe.test(bundled)) bundled = bundled.replace(scrRe, `<script type="module">\n${safeCode}\n<\/script>`);
-          else bundled = bundled.replace(/<\/body>/i, `<script type="module">\n${safeCode}\n<\/script>\n</body>`);
+          const linkRe = new RegExp('<link[^>]*href=["\'][^"\']*' + base + '["\'][^>]*>', 'i');
+          const styleBlock = '<style>\n' + f.code + '\n</style>';
+          if (linkRe.test(bundled)) bundled = bundled.replace(linkRe, styleBlock);
+          else bundled = bundled.replace(/<\/head>/i, styleBlock + '\n</head>');
+        } else if (/\.js$/i.test(f.name) || f.lang === 'js' || f.lang === 'javascript') {
+          const scrRe = new RegExp('<scr' + 'ipt[^>]*src=["\'][^"\']*' + base + '["\'][^>]*>\\s*' + CLOSE_SCR, 'i');
+          const safeCode = f.code.replace(closeScriptRe, '<' + '\\/scr' + 'ipt>');
+          const modBlock = OPEN_MOD + '\n' + safeCode + '\n' + CLOSE_SCR;
+          if (scrRe.test(bundled)) bundled = bundled.replace(scrRe, modBlock);
+          else bundled = bundled.replace(/<\/body>/i, modBlock + '\n</body>');
         }
       }
-      openSandbox(bundled, promptText, -1);
+      openSandbox(bundled, proj.prompt, -1);
     }
 
     function injectErrorInterceptor(html) {
-      const hook = `<script>
-        (function(){
-          function sendErr(msg, line){
-            try { window.parent.postMessage({ type: 'NOVA_SANDBOX_ERROR', message: String(msg), line: line || 0 }, '*'); } catch(e){}
-          }
-          window.onerror = function(msg, src, line, col, err){
-            sendErr((err && err.stack ? err.stack : msg) + (line ? ' (Line ' + line + ')' : ''), line);
-          };
-          window.addEventListener('unhandledrejection', function(e){
-            sendErr('Unhandled Promise Rejection: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)), 0);
-          });
-          const origErr = console.error;
-          console.error = function(){
-            origErr.apply(console, arguments);
-            const txt = Array.from(arguments).map(a => typeof a === 'object' ? (a?.message || JSON.stringify(a)) : String(a)).join(' ');
-            if (txt && !txt.includes('favicon')) sendErr('Console Error: ' + txt, 0);
-          };
-        })();
-      <\/script>`;
-      if (/<head[^>]*>/i.test(html)) return html.replace(/<head([^>]*)>/i, `<head$1>${hook}`);
+      const hookBody = [
+        '(function(){',
+        '  function sendErr(msg, line){',
+        '    try { window.parent.postMessage({ type: "NOVA_SANDBOX_ERROR", message: String(msg), line: line || 0 }, "*"); } catch(e){}',
+        '  }',
+        '  window.onerror = function(msg, src, line, col, err){',
+        '    sendErr((err && err.stack ? err.stack : msg) + (line ? " (Line " + line + ")" : ""), line);',
+        '  };',
+        '  window.addEventListener("unhandledrejection", function(e){',
+        '    sendErr("Unhandled Promise Rejection: " + (e.reason && e.reason.message ? e.reason.message : String(e.reason)), 0);',
+        '  });',
+        '  var origErr = console.error;',
+        '  console.error = function(){',
+        '    origErr.apply(console, arguments);',
+        '    var txt = Array.from(arguments).map(function(a){ return typeof a === "object" ? (a && a.message ? a.message : JSON.stringify(a)) : String(a); }).join(" ");',
+        '    if (txt && txt.indexOf("favicon") === -1) sendErr("Console Error: " + txt, 0);',
+        '  };',
+        '})();'
+      ].join('\n');
+      const hook = OPEN_SCR + '\n' + hookBody + '\n' + CLOSE_SCR;
+      if (/<head[^>]*>/i.test(html)) return html.replace(/<head([^>]*)>/i, '<head$1>' + hook);
       return hook + html;
     }
 
@@ -430,7 +457,7 @@
         activePreview.lastError = '';
         document.getElementById('crashBar').classList.remove('show');
         st.className = 'sb-status';
-        st.textContent = `🟢 Healed by ${data.model} (${(data.ms/1000).toFixed(1)}s)`;
+        st.textContent = `🟢 Healed by ${data.model} (${(data.ms / 1000).toFixed(1)}s)`;
         document.getElementById('previewFrame').srcdoc = injectErrorInterceptor(data.fixedCode);
       } catch (err) {
         st.className = 'sb-status err';
@@ -446,7 +473,8 @@
     function renderMarkdown(text, promptText) {
       const blocks = [];
       const msgFiles = [];
-      let t = String(text || '').replace(/```([^\r\n`]*)\r?\n([\s\S]*?)```/g, (_, header, code) => {
+      const fenceRe = new RegExp('```([^\\r\\n`]*)\\r?\\n([\\s\\S]*?)```', 'g');
+      let t = String(text || '').replace(fenceRe, (_, header, code) => {
         const clean = code.replace(/\r?\n$/, '');
         const parts = header.trim().split(':');
         const lang = (parts[0] || 'txt').toLowerCase();
@@ -456,8 +484,7 @@
           if (fm) filename = fm[1].trim();
         }
         const extMap = { html: 'html', htm: 'html', javascript: 'js', js: 'js', python: 'py', gdscript: 'gd', lua: 'lua', luau: 'lua', css: 'css', json: 'json' };
-        const fallbackName = `file-${msgFiles.length + 1}.${extMap[lang] || 'txt'}`;
-        const displayName = filename || fallbackName;
+        const displayName = filename || `file-${msgFiles.length + 1}.${extMap[lang] || 'txt'}`;
         const storeIdx = codeStore.length;
         codeStore.push({ lang, name: displayName, code: clean, prompt: promptText || '' });
         msgFiles.push({ lang, name: displayName, code: clean });
@@ -482,9 +509,9 @@
 
       if (msgFiles.length >= 2) {
         const projIdx = projectStore.length;
-        projectStore.push(msgFiles);
+        projectStore.push({ files: msgFiles, prompt: promptText || '' });
         const hasHtml = msgFiles.some(f => /\.html?$/i.test(f.name) || f.lang === 'html');
-        const runBundleBtn = hasHtml ? `<button class="c-btn run" onclick="runProjectBundle(${projIdx}, '${esc(promptText || '').replace(/'/g, '')}')">▶ Run Bundled Project</button>` : '';
+        const runBundleBtn = hasHtml ? `<button class="c-btn run" onclick="runProjectBundle(${projIdx})">▶ Run Bundled Project</button>` : '';
         t = `<div class="workspace-bar"><div class="ws-files">📁 Project Workspace (${msgFiles.length} files): ${esc(msgFiles.map(f => f.name).join(', '))}</div><div class="ws-actions">${runBundleBtn}<button class="c-btn zip" onclick="downloadProjectZip(${projIdx})">⬇ Download .ZIP</button></div></div>` + t;
       }
       return t;
@@ -640,7 +667,7 @@
           extra += `<details><summary>Inspect Autonomous Agent Pipeline (${m.stages.length} steps)</summary>${m.stages.map(s => `<div style="margin-top:8px;"><b>${esc(s.stage)}</b><div style="margin-top:3px;white-space:pre-wrap;">${esc(s.text.slice(0, 1800))}</div></div>`).join('<hr style="border-color:#242d42;margin:8px 0;">')}</details>`;
         }
         return `<div class="msg assistant">
-          <div class="meta"><span class="badge">${esc(m.model || 'Nova AI v5')}</span>${m.ms ? `<span>${(m.ms/1000).toFixed(2)}s</span>` : ''}</div>
+          <div class="meta"><span class="badge">${esc(m.model || 'Nova AI v5')}</span>${m.ms ? `<span>${(m.ms / 1000).toFixed(2)}s</span>` : ''}</div>
           <div>${renderMarkdown(m.content, lastUserPrompt)}</div>${extra}
         </div>`;
       }).join('');
@@ -719,7 +746,7 @@
       renderSidebar(); renderRules(); renderMessages();
       try {
         const info = await (await fetch('/api/info')).json();
-        const active = Object.entries(info.providers || {}).filter(([,v]) => v).map(([k]) => k.toUpperCase()).join(' + ');
+        const active = Object.entries(info.providers || {}).filter(([, v]) => v).map(([k]) => k.toUpperCase()).join(' + ');
         if (!info.isLocal) {
           document.getElementById('offlineBtn').style.display = 'none';
           document.getElementById('statusBox').innerHTML = `<b>🌐 Nova v5 Cloud Active</b><br>Brains: ${active || 'Cloud'}<br>Self-Heal • Vision • .ZIP`;
