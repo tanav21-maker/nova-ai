@@ -5,18 +5,19 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const OMNI_URL = process.env.OMNI_URL || 'http://127.0.0.1:20128/v1/chat/completions';
 const OLLAMA_URL = 'http://127.0.0.1:11434/v1/chat/completions';
+const IS_CLOUD = !!(process.env.RENDER || process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY);
 
 const KNOWLEDGE_FILE = path.join(__dirname, 'knowledge.txt');
 const DOCS_DIR = path.join(__dirname, 'nova_docs');
 const HTML_FILE = path.join(__dirname, 'index.html');
 
-// Simple per-IP rate limiter (12 requests per minute for public visitors)
+// Public rate limit: 15 requests/min per visitor
 const rateMap = new Map();
 function checkRateLimit(ip, isLocal) {
   if (isLocal) return true;
   const now = Date.now();
   const hits = (rateMap.get(ip) || []).filter(t => now - t < 60000);
-  if (hits.length >= 12) return false;
+  if (hits.length >= 15) return false;
   hits.push(now);
   rateMap.set(ip, hits);
   return true;
@@ -32,7 +33,7 @@ function ensureFiles() {
   if (!fs.existsSync(KNOWLEDGE_FILE)) {
     fs.writeFileSync(
       KNOWLEDGE_FILE,
-      'You are Nova AI, an elite AI assistant built for app engineering, game development, and deep problem solving. Be direct, accurate, and practical.',
+      'You are Nova AI v4, an extreme multi-agent engineering and game development AI. Deliver complete, bug-free, production-ready solutions with zero laziness or placeholders.',
       'utf8'
     );
   }
@@ -70,13 +71,43 @@ function getDocsContext(query) {
   return out;
 }
 
-const DEV_SYSTEM_ADDON = `
-=== SENIOR APP & GAME DEV RULES ===
-- Write COMPLETE, copy-paste-ready, production-quality code. NEVER use placeholders like "// TODO", "// rest of code", or "...".
-- For web apps or 3D browser games (HTML5 / Canvas / Three.js): output ONE complete self-contained \`\`\`html code block with all CSS and JS inside so the user can immediately run it in Live Preview. Include smooth controls, delta-time physics, clean UI/HUD, and proper resize handling.
-- For Godot (GDScript 4.x), Roblox (Luau), React, or Node.js: use modern syntax, clean architecture, and briefly state where each script goes.
-- Double-check all variable names, imports, CDN URLs, and closing brackets before finishing.
+const CORE_ENGINEERING_RULES = `
+=== EXTREME ENGINEERING STANDARDS ===
+1. NEVER write placeholders like "// TODO", "// add rest here", "// implement logic", or "...". Always output 100% complete, runnable code.
+2. Check every variable name, import URL, event listener, physics calculation, and closing bracket before responding.
+3. Prioritize clean architecture, smooth performance (60 FPS on integrated graphics), responsive controls, and polished UI.
 `;
+
+const TRAINING_PACKS = {
+  threejs: `
+=== SPECIALIST PACK: 3D BROWSER GAME STUDIO (HTML5 / THREE.JS) ===
+- Output ONE complete, self-contained \`\`\`html file with all CSS and JS inside so it runs instantly in Live Preview.
+- Load Three.js cleanly via ES module importmap from unpkg:
+  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+- Use clamped delta time: const dt = Math.min(clock.getDelta(), 0.05);
+- Include procedural materials/geometry (no broken external texture URLs), directional + ambient lighting, smooth camera follow, crisp HUD (score/speed/health), Start screen, Game Over screen with instant Restart, resize listener, and both Keyboard + Mobile touch controls.
+`,
+  godot: `
+=== SPECIALIST PACK: GODOT 4 ENGINE (GDSCRIPT 4.x) ===
+- Strictly use Godot 4.x syntax ONLY: @export, @onready, CharacterBody3D / CharacterBody2D, move_and_slide() with NO arguments, velocity built-in property, static typing (var speed: float = 8.0), and modern Signal syntax (signal_name.connect(...)).
+- Begin with the exact Scene Node Tree hierarchy, then provide complete copy-paste scripts with clear file names and InputMap action names.
+`,
+  roblox: `
+=== SPECIALIST PACK: ROBLOX STUDIO (LUAU) ===
+- Strictly separate Server (ServerScriptService) and Client (StarterPlayerScripts / StarterGui) scripts.
+- Validate all RemoteEvents on the server to prevent exploits. Use task.wait(), task.spawn(), RunService.Heartbeat, and typed Luau.
+- State the exact Explorer path where every Script, LocalScript, ModuleScript, and RemoteEvent belongs.
+`,
+  app: `
+=== SPECIALIST PACK: FULL-STACK WEB & MOBILE APP ARCHITECT ===
+- For browser apps, deliver a single complete \`\`\`html file with modern dark/glassmorphism CSS, responsive mobile layout, localStorage persistence, keyboard shortcuts, and zero external build steps unless the user specifically asks for React/Node/Python.
+- Handle empty states, invalid input, and errors cleanly.
+`,
+  general: `
+=== SPECIALIST PACK: PRINCIPAL SOFTWARE ENGINEER ===
+- Break down hard problems cleanly, explain key architectural tradeoffs briefly, and provide complete, verified, copy-paste-ready code.
+`
+};
 
 function splitThinking(raw, reasoningField) {
   let content = (raw || '').trim();
@@ -90,39 +121,60 @@ function splitThinking(raw, reasoningField) {
 }
 
 async function callModel(model, messages, opts = {}) {
-  const { isOllama = false, temperature = 0.6, max_tokens = 4096 } = opts;
+  const { isOllama = false, temperature = 0.35, max_tokens = 8192, timeoutMs = 45000 } = opts;
   let url = isOllama ? OLLAMA_URL : OMNI_URL;
   let apiModel = model;
-  let authHeader = 'Bearer omniroute';
+  const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer omniroute' };
 
-  // Direct cloud support (for 24/7 hosting on Render/Railway without local OmniRoute)
-  if (!isOllama && process.env.GROQ_API_KEY && model.startsWith('groq/')) {
-    url = 'https://api.groq.com/openai/v1/chat/completions';
-    apiModel = model.replace(/^groq\//, '');
-    authHeader = `Bearer ${process.env.GROQ_API_KEY}`;
-  } else if (!isOllama && process.env.GEMINI_API_KEY && model.startsWith('gemini/')) {
-    url = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-    apiModel = model.replace(/^gemini\//, '');
-    authHeader = `Bearer ${process.env.GEMINI_API_KEY}`;
+  if (!isOllama) {
+    if (model.startsWith('openrouter/')) {
+      if (process.env.OPENROUTER_API_KEY) {
+        url = 'https://openrouter.ai/api/v1/chat/completions';
+        apiModel = model === 'openrouter/free' ? 'openrouter/free' : model.replace(/^openrouter\//, '');
+        headers['Authorization'] = `Bearer ${process.env.OPENROUTER_API_KEY}`;
+        headers['HTTP-Referer'] = 'https://nova-ai-vuzn.onrender.com';
+        headers['X-Title'] = 'Nova AI v4 Dev Studio';
+      } else if (IS_CLOUD) {
+        throw new Error(`${model}: OPENROUTER_API_KEY not set`);
+      }
+    } else if (model.startsWith('groq/')) {
+      if (process.env.GROQ_API_KEY) {
+        url = 'https://api.groq.com/openai/v1/chat/completions';
+        apiModel = model.replace(/^groq\//, '');
+        headers['Authorization'] = `Bearer ${process.env.GROQ_API_KEY}`;
+      } else if (IS_CLOUD) {
+        throw new Error(`${model}: GROQ_API_KEY not set`);
+      }
+    } else if (model.startsWith('gemini/')) {
+      if (process.env.GEMINI_API_KEY) {
+        url = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+        apiModel = model.replace(/^gemini\//, '');
+        headers['Authorization'] = `Bearer ${process.env.GEMINI_API_KEY}`;
+      } else if (IS_CLOUD) {
+        throw new Error(`${model}: GEMINI_API_KEY not set`);
+      }
+    }
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 90000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': authHeader },
+      headers,
       body: JSON.stringify({ model: apiModel, messages, temperature, max_tokens }),
       signal: controller.signal
     });
-    const data = await res.json();
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch { throw new Error(`${model}: Invalid JSON (${res.status})`); }
     if (!res.ok || data.error) {
-      const errMsg = data?.error?.message || JSON.stringify(data.error || data);
+      const errMsg = data?.error?.message || JSON.stringify(data.error || data).slice(0, 180);
       throw new Error(`${model}: ${errMsg}`);
     }
     const msg = data.choices?.[0]?.message || {};
-    const parsed = splitThinking(msg.content || '', msg.reasoning_content || '');
-    if (!parsed.content) throw new Error(`${model}: Empty response`);
+    const parsed = splitThinking(msg.content || '', msg.reasoning_content || msg.reasoning || '');
+    if (!parsed.content) throw new Error(`${model}: Empty content`);
     return { ...parsed, model };
   } finally {
     clearTimeout(timer);
@@ -146,7 +198,7 @@ function parseBody(req) {
     let body = '';
     req.on('data', chunk => {
       body += chunk;
-      if (body.length > 2e6) reject(new Error('Payload too large (max 2MB)'));
+      if (body.length > 2.5e6) reject(new Error('Payload too large (max 2.5MB)'));
     });
     req.on('end', () => {
       try { resolve(body ? JSON.parse(body) : {}); }
@@ -168,6 +220,10 @@ const server = http.createServer(async (req, res) => {
     const isLocal = isLocalRequest(req);
     const clientIP = req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
 
+    if (req.method === 'GET' && req.url === '/api/health') {
+      return sendJSON(res, 200, { ok: true, version: '4.0', uptime: Math.round(process.uptime()) });
+    }
+
     if (req.method === 'GET' && req.url === '/') {
       const html = fs.readFileSync(HTML_FILE, 'utf8');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -177,36 +233,50 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/api/info') {
       return sendJSON(res, 200, {
         isLocal,
+        providers: {
+          openrouter: !!process.env.OPENROUTER_API_KEY || !IS_CLOUD,
+          groq: !!process.env.GROQ_API_KEY || !IS_CLOUD,
+          gemini: !!process.env.GEMINI_API_KEY || !IS_CLOUD
+        },
         docs: isLocal ? listDocs() : []
       });
     }
 
     if (req.method === 'POST' && req.url === '/api/chat') {
       if (!checkRateLimit(clientIP, isLocal)) {
-        return sendJSON(res, 429, { error: 'Slow down! Public rate limit reached (max 12 messages/min). Try again in a few seconds.' });
+        return sendJSON(res, 429, { error: 'Rate limit reached (max 15 messages/min). Please wait a few seconds.' });
       }
 
       const t0 = Date.now();
-      const { message, history = [], memories = [], file = null, mode = 'gamedev' } = await parseBody(req);
+      const {
+        message,
+        history = [],
+        memories = [],
+        trainingRules = [],
+        file = null,
+        mode = 'extreme',
+        pack = 'threejs'
+      } = await parseBody(req);
+
       if (!message || !message.trim()) return sendJSON(res, 400, { error: 'Empty message' });
 
       const baseKnowledge = fs.readFileSync(KNOWLEDGE_FILE, 'utf8');
-      let sysPrompt = baseKnowledge;
+      let sysPrompt = baseKnowledge + '\n' + CORE_ENGINEERING_RULES + '\n' + (TRAINING_PACKS[pack] || TRAINING_PACKS.general);
 
-      if (mode === 'gamedev' || mode === 'devcouncil') {
-        sysPrompt += '\n' + DEV_SYSTEM_ADDON;
+      if (Array.isArray(trainingRules) && trainingRules.length) {
+        sysPrompt += '\n=== CUSTOM USER TRAINING RULES (FOLLOW STRICTLY) ===\n' + trainingRules.slice(0, 20).map((r, i) => `${i + 1}. ${r.text || r}`).join('\n');
       }
       if (Array.isArray(memories) && memories.length) {
-        sysPrompt += '\n\nUser Memories:\n' + memories.slice(0, 20).map(m => `- ${m.text || m}`).join('\n');
+        sysPrompt += '\n=== USER MEMORIES ===\n' + memories.slice(0, 20).map(m => `- ${m.text || m}`).join('\n');
       }
       if (isLocal) {
         const docsText = getDocsContext(message);
-        if (docsText) sysPrompt += '\n\nLocal Project Files (nova_docs):\n' + docsText;
+        if (docsText) sysPrompt += '\n=== LOCAL PROJECT FILES (nova_docs) ===\n' + docsText;
       }
 
       let userPrompt = message;
       if (file && file.name && file.content) {
-        userPrompt += `\n\n--- ATTACHED FILE: ${file.name} ---\n\`\`\`\n${String(file.content).slice(0, 35000)}\n\`\`\``;
+        userPrompt += `\n\n--- ATTACHED CODE FILE: ${file.name} ---\n\`\`\`\n${String(file.content).slice(0, 40000)}\n\`\`\``;
       }
 
       const cleanHistory = history.slice(-10).map(m => ({ role: m.role, content: String(m.content || '').slice(0, 12000) }));
@@ -214,61 +284,116 @@ const server = http.createServer(async (req, res) => {
 
       if (mode === 'offline') {
         if (!isLocal) return sendJSON(res, 403, { error: 'Offline Ollama mode is only available on the host laptop.' });
-        const r = await callWithFallback(['llama3.2:1b', 'qwen3:1.7b'], messages, { isOllama: true, temperature: 0.4 });
+        const r = await callWithFallback(['llama3.2:1b', 'qwen3:1.7b'], messages, { isOllama: true, temperature: 0.3 });
         return sendJSON(res, 200, { reply: r.content, thinking: r.thinking, model: `Ollama (${r.model})`, ms: Date.now() - t0 });
       }
 
-      if (mode === 'devcouncil') {
-        const [a, b] = await Promise.allSettled([
-          callWithFallback(['groq/openai/gpt-oss-120b', 'groq/qwen/qwen3.8-27b'], messages, { temperature: 0.25, max_tokens: 8192 }),
-          callWithFallback(['groq/qwen/qwen3.8-27b', 'gemini/gemini-3.5-flash-lite'], messages, { temperature: 0.25, max_tokens: 8192 })
-        ]);
+      // EXTREME 3-STAGE AUTONOMOUS ENGINEERING LOOP
+      if (mode === 'extreme') {
+        const stages = [];
 
-        const drafts = [];
-        if (a.status === 'fulfilled') drafts.push({ name: a.value.model, text: a.value.content });
-        if (b.status === 'fulfilled') drafts.push({ name: b.value.model, text: b.value.content });
-
-        if (!drafts.length) {
-          return sendJSON(res, 500, { error: 'Dev Council failed: ' + [a.reason?.message, b.reason?.message].filter(Boolean).join(' | ') });
+        // Stage 1: Systems Architect (fast blueprint)
+        let blueprint = '';
+        try {
+          const arch = await callWithFallback(
+            ['groq/qwen/qwen3.8-27b', 'groq/openai/gpt-oss-120b', 'gemini/gemini-3.8-flash', 'gemini/gemini-3.5-flash-lite'],
+            [
+              { role: 'system', content: 'You are the Nova AI Systems Architect. Write a concise, laser-focused technical blueprint (max 220 words): architecture, exact core loop/mechanics, edge cases to prevent, and visual/UI polish plan. Do not write full code yet.' },
+              { role: 'user', content: `Specialist Pack: ${pack}\nTask:\n${userPrompt}` }
+            ],
+            { temperature: 0.25, max_tokens: 900, timeoutMs: 20000 }
+          );
+          blueprint = arch.content;
+          stages.push({ stage: `1. Architect (${arch.model.split('/').pop()})`, text: blueprint });
+        } catch (e) {
+          stages.push({ stage: '1. Architect (Skipped)', text: e.message });
         }
-        if (drafts.length === 1) {
-          return sendJSON(res, 200, { reply: drafts[0].text, model: `Dev Council (${drafts[0].name})`, drafts, ms: Date.now() - t0 });
-        }
 
-        const reviewerPrompt = [
-          {
-            role: 'system',
-            content: 'You are the Nova AI Principal Engineer & Game Architect. Review both candidate solutions, fix any bugs, broken APIs, physics glitches, or missing code, combine the best mechanics and cleanest architecture, and output ONE complete, working, copy-paste-ready final answer. Never mention Draft 1 or Draft 2.' + DEV_SYSTEM_ADDON
-          },
-          {
-            role: 'user',
-            content: `Task:\n${userPrompt}\n\nSolution A (${drafts[0].name}):\n${drafts[0].text}\n\nSolution B (${drafts[1].name}):\n${drafts[1].text}`
-          }
-        ];
+        // Stage 2: Lead Coder (frontier coding build)
+        const buildMessages = blueprint
+          ? [...messages.slice(0, -1), { role: 'user', content: `${userPrompt}\n\nFollow this verified technical blueprint:\n${blueprint}` }]
+          : messages;
 
-        const merged = await callWithFallback(
-          ['groq/openai/gpt-oss-120b', 'gemini/gemini-3.5-flash-lite', 'groq/qwen/qwen3.8-27b'],
-          reviewerPrompt,
-          { temperature: 0.2, max_tokens: 8192 }
+        const built = await callWithFallback(
+          [
+            'openrouter/z-ai/glm-5.3:free',
+            'groq/openai/gpt-oss-120b',
+            'gemini/gemini-3.8-flash',
+            'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
+            'openrouter/free',
+            'groq/qwen/qwen3.8-27b'
+          ],
+          buildMessages,
+          { temperature: 0.2, max_tokens: 12000, timeoutMs: 45000 }
         );
+        stages.push({ stage: `2. Lead Coder (${built.model.split('/').pop()})`, text: built.content });
 
-        return sendJSON(res, 200, {
-          reply: merged.content,
-          thinking: merged.thinking,
-          model: `Pro Dev Council (${drafts[0].name.split('/').pop()} + ${drafts[1].name.split('/').pop()})`,
-          drafts,
-          ms: Date.now() - t0
-        });
+        // Stage 3: QA Bug Hunter & Optimizer (verifies & repairs syntax/physics/placeholders)
+        try {
+          const qa = await callWithFallback(
+            ['groq/openai/gpt-oss-120b', 'gemini/gemini-3.8-flash', 'openrouter/z-ai/glm-5.3-flash:free', 'groq/qwen/qwen3.8-27b'],
+            [
+              {
+                role: 'system',
+                content: 'You are the Nova AI QA Bug Hunter & Senior Optimizer. Audit the draft code for syntax errors, broken imports, runtime crashes, missing brackets, physics/delta-time bugs, or lazy placeholders. Fix every issue and output ONLY the final complete, verified, copy-paste-ready response (keep all complete code blocks intact). Do not talk about "the draft".' + (TRAINING_PACKS[pack] || '')
+              },
+              {
+                role: 'user',
+                content: `Original Request:\n${userPrompt}\n\nDraft Solution to Audit & Upgrade:\n${built.content}`
+              }
+            ],
+            { temperature: 0.15, max_tokens: 12000, timeoutMs: 40000 }
+          );
+          stages.push({ stage: `3. QA Bug Hunter (${qa.model.split('/').pop()})`, text: 'Audited & verified final build.' });
+          return sendJSON(res, 200, {
+            reply: qa.content,
+            thinking: qa.thinking || built.thinking,
+            model: `🔥 Extreme Pipeline (${built.model.split('/').pop()} → ${qa.model.split('/').pop()})`,
+            stages,
+            ms: Date.now() - t0
+          });
+        } catch {
+          // If QA pass times out, safely deliver Stage 2's full build
+          return sendJSON(res, 200, {
+            reply: built.content,
+            thinking: built.thinking,
+            model: `🔥 Extreme Builder (${built.model.split('/').pop()})`,
+            stages,
+            ms: Date.now() - t0
+          });
+        }
       }
 
       const routes = {
-        gamedev: { models: ['groq/openai/gpt-oss-120b', 'groq/qwen/qwen3.8-27b', 'gemini/gemini-3.5-flash-lite'], temp: 0.2, max: 8192 },
-        fast: { models: ['groq/qwen/qwen3.8-27b', 'groq/openai/gpt-oss-20b', 'gemini/gemini-3.5-flash-lite'], temp: 0.6, max: 4096 },
-        gemini: { models: ['gemini/gemini-3.5-flash-lite', 'groq/qwen/qwen3.8-27b'], temp: 0.6, max: 8192 }
+        procoder: {
+          models: [
+            'openrouter/z-ai/glm-5.3:free',
+            'groq/openai/gpt-oss-120b',
+            'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
+            'gemini/gemini-3.8-flash',
+            'openrouter/free',
+            'groq/qwen/qwen3.8-27b'
+          ],
+          temp: 0.2,
+          max: 12000,
+          timeout: 55000
+        },
+        fast: {
+          models: ['groq/qwen/qwen3.8-27b', 'groq/openai/gpt-oss-20b', 'gemini/gemini-3.5-flash-lite', 'openrouter/free'],
+          temp: 0.55,
+          max: 6000,
+          timeout: 30000
+        },
+        gemini: {
+          models: ['gemini/gemini-3.8-flash', 'gemini/gemini-3.5-flash-lite', 'groq/openai/gpt-oss-120b'],
+          temp: 0.35,
+          max: 8192,
+          timeout: 45000
+        }
       };
 
-      const cfg = routes[mode] || routes.gamedev;
-      const r = await callWithFallback(cfg.models, messages, { temperature: cfg.temp, max_tokens: cfg.max });
+      const cfg = routes[mode] || routes.procoder;
+      const r = await callWithFallback(cfg.models, messages, { temperature: cfg.temp, max_tokens: cfg.max, timeoutMs: cfg.timeout });
       return sendJSON(res, 200, { reply: r.content, thinking: r.thinking, model: r.model, ms: Date.now() - t0 });
     }
 
@@ -279,5 +404,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Nova AI v3 (Dev Studio) is live at http://localhost:${PORT}`);
+  console.log(`Nova AI v4 (Extreme Dev Engine) is live on port ${PORT}`);
 });

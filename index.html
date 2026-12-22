@@ -3,46 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nova AI v3 — Dev Studio</title>
+  <title>Nova AI v4 — Extreme Dev Studio</title>
   <style>
     :root {
-      --bg: #090b10; --panel: #11141d; --card: #171b27; --border: #242b3d;
-      --text: #eef2fa; --muted: #8b96b0; --accent: #3b82f6; --accent2: #8b5cf6; --green: #10b981;
+      --bg: #080a0f; --panel: #10131d; --card: #161b28; --border: #242c40;
+      --text: #eef2fa; --muted: #8b97b3; --accent: #3b82f6; --accent2: #8b5cf6; --green: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
-    .sidebar { width: 265px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 10px; transition: transform 0.2s; }
+    .sidebar { width: 280px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 10px; transition: transform 0.2s; }
     .brand { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .pill { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
-    .btn-new { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px; font-weight: 600; cursor: pointer; }
-    .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-top: 4px; }
-    .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .pill { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; }
+    .btn-new { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer; }
+    .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .chat-list { flex: 1; min-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .chat-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted); }
     .chat-item:hover, .chat-item.active { background: var(--card); color: var(--text); }
-    .chat-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 185px; }
+    .chat-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 195px; }
     .del-btn { background: none; border: none; color: var(--muted); cursor: pointer; }
     .del-btn:hover { color: #ef4444; }
-    .mem-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px; max-height: 145px; overflow-y: auto; font-size: 12px; color: var(--muted); }
-    .mem-item { display: flex; justify-content: space-between; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); color: #cbd5e1; }
-    .mem-item:last-child { border-bottom: none; }
-    .status-box { font-size: 11px; color: var(--muted); background: #0d1018; border: 1px dashed var(--border); padding: 8px; border-radius: 8px; }
+    .train-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+    .train-input { display: flex; gap: 5px; }
+    .train-input input { flex: 1; background: #0c0f17; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 12px; outline: none; }
+    .train-input button { background: var(--accent2); color: #fff; border: none; border-radius: 7px; padding: 0 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .rule-list { max-height: 110px; overflow-y: auto; font-size: 11.5px; color: #cbd5e1; }
+    .rule-item { display: flex; justify-content: space-between; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+    .rule-item:last-child { border-bottom: none; }
+    .status-box { font-size: 11px; color: var(--muted); background: #0c0f17; border: 1px dashed var(--border); padding: 8px; border-radius: 8px; line-height: 1.4; }
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .topbar { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .modes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .topbar { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; gap: 8px; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .modes, .packs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .menu-btn { display: none; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
-    .mode-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .mode-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .mode-btn[data-mode="gamedev"].active { background: linear-gradient(135deg, #2563eb, #06b6d4); border-color: transparent; }
-    .mode-btn[data-mode="devcouncil"].active { background: linear-gradient(135deg, #f59e0b, #ec4899); border-color: transparent; }
+    .mode-btn[data-mode="extreme"].active { background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6); border-color: transparent; }
+    .mode-btn[data-mode="procoder"].active { background: linear-gradient(135deg, #2563eb, #06b6d4); border-color: transparent; }
+    .pack-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+    .pack-btn { background: #0e121c; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .pack-btn.active { background: #1e293b; color: #38bdf8; border-color: #38bdf8; }
     .icon-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; }
     .icon-btn.on { border-color: var(--accent); color: var(--accent); }
     .messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-    .msg { max-width: 88%; padding: 12px 15px; border-radius: 14px; line-height: 1.55; font-size: 14px; word-wrap: break-word; }
+    .msg { max-width: 90%; padding: 12px 15px; border-radius: 14px; line-height: 1.55; font-size: 14px; word-wrap: break-word; }
     .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
     .msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; width: fit-content; }
     .meta { font-size: 11px; color: var(--muted); margin-bottom: 7px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .badge { background: #22293e; color: #93c5fd; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
-    .msg pre { background: #080a0f; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; overflow-x: auto; max-width: 100%; }
+    .badge { background: #22293e; color: #93c5fd; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
+    .msg pre { background: #07090e; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; overflow-x: auto; max-width: 100%; }
     .code-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #131826; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); gap: 8px; }
     .code-actions { display: flex; gap: 6px; }
     .c-btn { background: #242c40; color: #fff; border: none; padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; }
@@ -51,7 +59,7 @@
     .msg code.inline { background: #0d1018; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; color: #93c5fd; }
     .msg h3, .msg h4 { margin: 8px 0 4px; }
     .msg ul { margin: 6px 0 6px 20px; }
-    details { margin-top: 8px; background: #0f131d; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; color: var(--muted); }
+    details { margin-top: 8px; background: #0e121c; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; color: var(--muted); }
     summary { cursor: pointer; font-weight: 600; color: #cbd5e1; }
     .composer-wrap { padding: 10px 16px 14px; border-top: 1px solid var(--border); background: var(--panel); }
     .file-chip { display: none; align-items: center; gap: 8px; background: #1c2438; border: 1px solid var(--accent); color: #bfdbfe; padding: 5px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; width: fit-content; }
@@ -60,12 +68,12 @@
     textarea:focus { border-color: var(--accent); }
     .send-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 11px 18px; font-weight: 700; cursor: pointer; height: 44px; }
     .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .empty { margin: auto; text-align: center; color: var(--muted); max-width: 520px; padding: 20px; }
+    .empty { margin: auto; text-align: center; color: var(--muted); max-width: 560px; padding: 20px; }
     .empty h2 { color: var(--text); margin-bottom: 8px; font-size: 24px; }
     .starters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
     .starter { background: var(--card); border: 1px solid var(--border); color: #cbd5e1; padding: 8px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; }
     .starter:hover { border-color: var(--accent); color: #fff; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 999; flex-direction: column; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 999; flex-direction: column; }
     .modal.open { display: flex; }
     .modal-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); }
     .modal iframe { flex: 1; border: none; background: #000; width: 100%; }
@@ -73,32 +81,50 @@
       .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .menu-btn { display: inline-block; }
-      .msg { max-width: 96%; }
+      .msg { max-width: 97%; }
     }
   </style>
 </head>
 <body>
   <aside class="sidebar" id="sidebar">
-    <div class="brand">Nova AI <span class="pill">v3 Dev Studio</span></div>
+    <div class="brand">Nova AI <span class="pill">v4 EXTREME</span></div>
     <button class="btn-new" onclick="newChat()">+ New Chat</button>
     <div class="sec-title">Your Chats (Private)</div>
     <div class="chat-list" id="chatList"></div>
-    <div class="sec-title">Your Memory</div>
-    <div class="mem-box" id="memBox">Type <b>/remember ...</b> to teach Nova.</div>
-    <div class="status-box" id="statusBox">Connecting...</div>
+
+    <div class="sec-title">Custom Training Studio</div>
+    <div class="train-box">
+      <div class="train-input">
+        <input id="ruleInput" placeholder="Add permanent coding rule..." onkeydown="if(event.key==='Enter')addRule()" />
+        <button onclick="addRule()">+ Train</button>
+      </div>
+      <div class="rule-list" id="ruleList">No custom rules yet.</div>
+    </div>
+
+    <div class="status-box" id="statusBox">Connecting to Nova Engine...</div>
   </aside>
 
   <main class="main">
     <header class="topbar">
-      <div class="modes">
-        <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-        <button class="mode-btn active" data-mode="gamedev">🎮 Game & App Dev</button>
-        <button class="mode-btn" data-mode="devcouncil">🔥 Pro Dev Council</button>
-        <button class="mode-btn" data-mode="fast">⚡ Fast</button>
-        <button class="mode-btn" data-mode="gemini">✨ Gemini</button>
-        <button class="mode-btn" data-mode="offline" id="offlineBtn">🔌 Offline</button>
+      <div class="top-row">
+        <div class="modes">
+          <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <button class="mode-btn active" data-mode="extreme">🔥 Extreme (3-Stage Debug)</button>
+          <button class="mode-btn" data-mode="procoder">🧠 Pro Coder (GLM 5.3 / 120B)</button>
+          <button class="mode-btn" data-mode="fast">⚡ Fast</button>
+          <button class="mode-btn" data-mode="gemini">✨ Gemini 3.8</button>
+          <button class="mode-btn" data-mode="offline" id="offlineBtn">🔌 Offline</button>
+        </div>
+        <button class="icon-btn" id="ttsBtn" onclick="toggleTTS()">🔊 Voice: OFF</button>
       </div>
-      <button class="icon-btn" id="ttsBtn" onclick="toggleTTS()">🔊 Voice: OFF</button>
+      <div class="packs">
+        <span class="pack-label">Training Pack:</span>
+        <button class="pack-btn active" data-pack="threejs">🏎️ 3D Game (Three.js)</button>
+        <button class="pack-btn" data-pack="godot">🕹️ Godot 4</button>
+        <button class="pack-btn" data-pack="roblox">🧱 Roblox Luau</button>
+        <button class="pack-btn" data-pack="app">📱 Web/Mobile App</button>
+        <button class="pack-btn" data-pack="general">⚙️ General</button>
+      </div>
     </header>
 
     <section class="messages" id="messages"></section>
@@ -112,7 +138,7 @@
         <input type="file" id="fileInput" style="display:none" accept=".html,.js,.css,.json,.gd,.lua,.py,.ts,.txt,.md,.cs,.cpp" onchange="handleFile(event)" />
         <button class="icon-btn" style="height:44px" title="Attach code file" onclick="document.getElementById('fileInput').click()">📎</button>
         <button class="icon-btn" id="micBtn" style="height:44px" title="Voice input" onclick="startMic()">🎤</button>
-        <textarea id="input" rows="1" placeholder="Ask Nova to build a 3D game, fix a script, or architect an app..."></textarea>
+        <textarea id="input" rows="1" placeholder="Describe a 3D game, Godot system, or full app... (or attach code to debug)"></textarea>
         <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
       </div>
     </footer>
@@ -130,10 +156,11 @@
   </div>
 
   <script>
-    let chats = JSON.parse(localStorage.getItem('nova_chats_v3') || '[]');
+    let chats = JSON.parse(localStorage.getItem('nova_chats_v4') || '[]');
+    let trainingRules = JSON.parse(localStorage.getItem('nova_rules_v4') || '[]');
     let memories = JSON.parse(localStorage.getItem('nova_mems_v3') || '[]');
     let currentId = chats[0]?.id || null;
-    let mode = 'gamedev', ttsOn = false, busy = false, attachedFile = null;
+    let mode = 'extreme', pack = 'threejs', ttsOn = false, busy = false, attachedFile = null;
     let codeStore = [], activePreviewCode = '';
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -144,8 +171,17 @@
       };
     });
 
+    document.querySelectorAll('.pack-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.pack-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        pack = btn.dataset.pack;
+      };
+    });
+
     function saveLocal() {
-      localStorage.setItem('nova_chats_v3', JSON.stringify(chats.slice(0, 30)));
+      localStorage.setItem('nova_chats_v4', JSON.stringify(chats.slice(0, 30)));
+      localStorage.setItem('nova_rules_v4', JSON.stringify(trainingRules));
       localStorage.setItem('nova_mems_v3', JSON.stringify(memories));
     }
 
@@ -153,10 +189,35 @@
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    function addRule() {
+      const inp = document.getElementById('ruleInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      trainingRules.push({ id: Date.now().toString(), text: val });
+      inp.value = '';
+      saveLocal();
+      renderRules();
+    }
+
+    function delRule(id) {
+      trainingRules = trainingRules.filter(r => r.id !== id);
+      saveLocal();
+      renderRules();
+    }
+
+    function renderRules() {
+      const el = document.getElementById('ruleList');
+      if (!trainingRules.length) {
+        el.innerHTML = '<span style="color:#8b97b3">Add rules like: "Always add mobile buttons" or "Optimize for 60 FPS".</span>';
+        return;
+      }
+      el.innerHTML = trainingRules.map(r => `<div class="rule-item"><span>• ${esc(r.text)}</span><button class="del-btn" onclick="delRule('${r.id}')">✕</button></div>`).join('');
+    }
+
     function renderMarkdown(text) {
       const blocks = [];
-      let t = String(text || '').replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
-        const clean = code.replace(/\n$/, '');
+      let t = String(text || '').replace(/```(\w*)\r?\n([\s\S]*?)```/g, (_, lang, code) => {
+        const clean = code.replace(/\r?\n$/, '');
         const storeIdx = codeStore.length;
         codeStore.push({ lang: (lang || 'txt').toLowerCase(), code: clean });
         const canRun = ['html', 'htm', 'svg'].includes((lang || '').toLowerCase()) || clean.trim().startsWith('<!DOCTYPE') || clean.trim().startsWith('<html');
@@ -187,10 +248,9 @@
     function dlCode(i) {
       const item = codeStore[i];
       const extMap = { html: 'html', javascript: 'js', js: 'js', python: 'py', gdscript: 'gd', lua: 'lua', luau: 'lua', css: 'css', json: 'json' };
-      const ext = extMap[item.lang] || 'txt';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([item.code], { type: 'text/plain' }));
-      a.download = `nova-code.${ext}`;
+      a.download = `nova-v4-build.${extMap[item.lang] || 'txt'}`;
       a.click();
     }
 
@@ -200,10 +260,7 @@
       document.getElementById('previewModal').classList.add('open');
     }
 
-    function reloadPreview() {
-      document.getElementById('previewFrame').srcdoc = activePreviewCode;
-    }
-
+    function reloadPreview() { document.getElementById('previewFrame').srcdoc = activePreviewCode; }
     function closePreview() {
       document.getElementById('previewModal').classList.remove('open');
       document.getElementById('previewFrame').srcdoc = '';
@@ -214,7 +271,7 @@
       if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
-        attachedFile = { name: f.name, content: String(reader.result).slice(0, 35000) };
+        attachedFile = { name: f.name, content: String(reader.result).slice(0, 40000) };
         document.getElementById('fileName').textContent = `📎 ${f.name}`;
         document.getElementById('fileChip').style.display = 'flex';
       };
@@ -249,12 +306,10 @@
     function getChat() { return chats.find(c => c.id === currentId); }
 
     function newChat() {
-      const c = { id: Date.now().toString(), title: 'New Chat', messages: [] };
+      const c = { id: Date.now().toString(), title: 'New Build', messages: [] };
       chats.unshift(c);
       currentId = c.id;
-      saveLocal();
-      renderSidebar();
-      renderMessages();
+      saveLocal(); renderSidebar(); renderMessages();
       document.getElementById('sidebar').classList.remove('open');
     }
 
@@ -266,18 +321,6 @@
       else { saveLocal(); renderSidebar(); renderMessages(); }
     }
 
-    function renderMemories() {
-      const box = document.getElementById('memBox');
-      if (!memories.length) { box.innerHTML = 'Type <b>/remember ...</b> to teach Nova.'; return; }
-      box.innerHTML = memories.map(m => `<div class="mem-item"><span>${esc(m.text)}</span><button class="del-btn" onclick="delMem('${m.id}')">✕</button></div>`).join('');
-    }
-
-    function delMem(id) {
-      memories = memories.filter(m => m.id !== id);
-      saveLocal();
-      renderMemories();
-    }
-
     function renderSidebar() {
       document.getElementById('chatList').innerHTML = chats.map(c => `
         <div class="chat-item ${c.id === currentId ? 'active' : ''}" onclick="currentId='${c.id}';renderSidebar();renderMessages();document.getElementById('sidebar').classList.remove('open');">
@@ -287,7 +330,11 @@
       `).join('');
     }
 
-    function quickPrompt(text) {
+    function quickPrompt(text, targetPack) {
+      if (targetPack) {
+        pack = targetPack;
+        document.querySelectorAll('.pack-btn').forEach(b => b.classList.toggle('active', b.dataset.pack === targetPack));
+      }
       document.getElementById('input').value = text;
       sendMessage();
     }
@@ -298,12 +345,13 @@
       const c = getChat();
       if (!c || !c.messages.length) {
         el.innerHTML = `<div class="empty">
-          <h2>Nova AI v3 — Dev Studio</h2>
-          <p>Engineered for complete apps, 3D browser games (with instant <b>▶ Run Live</b> preview), Godot/Roblox scripts, and hard debugging.</p>
+          <h2>Nova AI v4 — Extreme Dev Studio</h2>
+          <p>3-Stage Autonomous Pipeline (<b>Architect → Frontier Coder → QA Bug Hunter</b>) with specialist game & app training packs.</p>
           <div class="starters">
-            <button class="starter" onclick="quickPrompt('Build a single-file 3D endless runner game using Three.js with smooth lane switching, jump, score HUD, and neon obstacles.')">🏎️ Build a 3D Game (Live Preview)</button>
-            <button class="starter" onclick="quickPrompt('Write a clean Godot 4 GDScript third-person player controller with sprint, coyote-time jump, and smooth camera orbit.')">🕹️ Godot 4 Controller Script</button>
-            <button class="starter" onclick="quickPrompt('Build a modern single-file HTML/JS task manager app with drag-and-drop columns and dark glassmorphism UI.')">📱 Build a Web App</button>
+            <button class="starter" onclick="quickPrompt('Build a 3D arcade highway street racing game in Three.js with drift physics, nitro boost, oncoming traffic, neon city buildings, speedometer HUD, and mobile touch buttons.', 'threejs')">🏎️ 3D Street Racing Game</button>
+            <button class="starter" onclick="quickPrompt('Build a Godot 4 3D creature-catcher movement + capture ball throwing system with third-person camera orbit and clean Node tree.', 'godot')">🕹️ Godot 4 Creature System</button>
+            <button class="starter" onclick="quickPrompt('Write a secure Roblox Luau Lucky Block system with weighted loot table, server validation, and neon particle reward popup.', 'roblox')">🧱 Roblox Lucky Block System</button>
+            <button class="starter" onclick="quickPrompt('Build a complete single-file dark neon video-creator dashboard app to track YouTube scripts, upload checklist, and subscriber milestones.', 'app')">📱 Creator Studio App</button>
           </div>
         </div>`;
         return;
@@ -311,12 +359,12 @@
       el.innerHTML = c.messages.map(m => {
         if (m.role === 'user') return `<div class="msg user">${esc(m.content)}</div>`;
         let extra = '';
-        if (m.thinking) extra += `<details><summary>Thought Process</summary><div style="margin-top:6px;white-space:pre-wrap;">${esc(m.thinking)}</div></details>`;
-        if (m.drafts && m.drafts.length > 1) {
-          extra += `<details><summary>View Pro Dev Council Drafts (${m.drafts.length})</summary>${m.drafts.map(d => `<div style="margin-top:8px;"><b>${esc(d.name)}</b><div>${renderMarkdown(d.text)}</div></div>`).join('<hr style="border-color:#242b3d;margin:8px 0;">')}</details>`;
+        if (m.thinking) extra += `<details><summary>Model Reasoning</summary><div style="margin-top:6px;white-space:pre-wrap;">${esc(m.thinking)}</div></details>`;
+        if (m.stages && m.stages.length) {
+          extra += `<details><summary>Inspect 3-Stage Engineering Pipeline (${m.stages.length} steps)</summary>${m.stages.map(s => `<div style="margin-top:8px;"><b>${esc(s.stage)}</b><div style="margin-top:3px;white-space:pre-wrap;">${esc(s.text.slice(0, 1800))}</div></div>`).join('<hr style="border-color:#242c40;margin:8px 0;">')}</details>`;
         }
         return `<div class="msg assistant">
-          <div class="meta"><span class="badge">${esc(m.model || 'Nova AI')}</span>${m.ms ? `<span>${(m.ms/1000).toFixed(2)}s</span>` : ''}</div>
+          <div class="meta"><span class="badge">${esc(m.model || 'Nova AI v4')}</span>${m.ms ? `<span>${(m.ms/1000).toFixed(2)}s</span>` : ''}</div>
           <div>${renderMarkdown(m.content)}</div>${extra}
         </div>`;
       }).join('');
@@ -337,11 +385,9 @@
         if (fact) {
           memories.push({ id: Date.now().toString(), text: fact });
           saveLocal();
-          renderMemories();
           c.messages.push({ role: 'user', content: text });
-          c.messages.push({ role: 'assistant', content: `Saved to your private memory:\n**${fact}**`, model: 'Nova Memory' });
-          input.value = '';
-          saveLocal(); renderMessages(); return;
+          c.messages.push({ role: 'assistant', content: `Saved to your private memory: **${fact}**`, model: 'Nova Memory' });
+          input.value = ''; saveLocal(); renderMessages(); return;
         }
       }
 
@@ -355,20 +401,26 @@
       input.value = '';
       busy = true;
       document.getElementById('sendBtn').disabled = true;
-      c.messages.push({ role: 'assistant', content: mode === 'devcouncil' ? '🔥 Running Pro Dev Council (Dual Build + Senior Bug Review)...' : 'Coding & thinking...', model: mode });
+      c.messages.push({
+        role: 'assistant',
+        content: mode === 'extreme'
+          ? '🔥 Running Extreme 3-Stage Pipeline: **1. Architect Blueprint → 2. Frontier Code Build → 3. QA Bug Hunter** (10–35s)...'
+          : 'Building solution...',
+        model: mode
+      });
       renderSidebar(); renderMessages();
 
       try {
         const res = await fetch('/api/chat', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, history, memories, file: filePayload, mode })
+          body: JSON.stringify({ message: text, history, memories, trainingRules, file: filePayload, mode, pack })
         });
         const data = await res.json();
         c.messages.pop();
         if (data.error) c.messages.push({ role: 'assistant', content: `**Error:** ${data.error}`, model: 'System' });
         else {
-          c.messages.push({ role: 'assistant', content: data.reply, thinking: data.thinking, model: data.model, ms: data.ms, drafts: data.drafts });
-          if (ttsOn) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(data.reply.replace(/```[\s\S]*?```/g, 'Code block generated.').replace(/[#*`]/g, ''))); }
+          c.messages.push({ role: 'assistant', content: data.reply, thinking: data.thinking, model: data.model, ms: data.ms, stages: data.stages });
+          if (ttsOn) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(data.reply.replace(/```[\s\S]*?```/g, 'Code ready.').replace(/[#*`]/g, ''))); }
         }
       } catch (err) {
         c.messages.pop();
@@ -386,17 +438,18 @@
 
     async function init() {
       if (!currentId) newChat();
-      renderSidebar(); renderMemories(); renderMessages();
+      renderSidebar(); renderRules(); renderMessages();
       try {
         const info = await (await fetch('/api/info')).json();
+        const activeBrains = Object.entries(info.providers || {}).filter(([,v]) => v).map(([k]) => k.toUpperCase()).join(' + ');
         if (!info.isLocal) {
           document.getElementById('offlineBtn').style.display = 'none';
-          document.getElementById('statusBox').innerHTML = '<b>🌐 Public Mode</b><br>Private browser storage active.';
+          document.getElementById('statusBox').innerHTML = `<b>🌐 Public Cloud Active</b><br>Brains: ${activeBrains || 'Cloud'}`;
         } else {
-          document.getElementById('statusBox').innerHTML = `<b>💻 Host Mode</b><br>Local Docs: ${info.docs.length ? info.docs.join(', ') : 'Empty (nova_docs)'}`;
+          document.getElementById('statusBox').innerHTML = `<b>💻 Host Mode</b><br>Brains: ${activeBrains || 'Local OmniRoute'}<br>Docs: ${info.docs.length} file(s)`;
         }
       } catch {
-        document.getElementById('statusBox').textContent = 'Server connected.';
+        document.getElementById('statusBox').textContent = 'Connected.';
       }
     }
     init();
