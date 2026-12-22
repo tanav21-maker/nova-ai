@@ -3,33 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nova AI v4 — Extreme Dev Studio</title>
+  <title>Nova AI v5 — Autonomous Agent Studio</title>
   <style>
     :root {
-      --bg: #080a0f; --panel: #10131d; --card: #161b28; --border: #242c40;
-      --text: #eef2fa; --muted: #8b97b3; --accent: #3b82f6; --accent2: #8b5cf6; --green: #10b981;
+      --bg: #07090e; --panel: #0f131d; --card: #151b29; --border: #242d42;
+      --text: #eef2fb; --muted: #8a97b5; --accent: #3b82f6; --accent2: #8b5cf6; --green: #10b981; --red: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
     .sidebar { width: 280px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 10px; transition: transform 0.2s; }
     .brand { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .pill { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; }
+    .pill { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: linear-gradient(135deg, #06b6d4, #8b5cf6, #ec4899); color: #fff; }
     .btn-new { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer; }
-    .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-top: 4px; }
     .chat-list { flex: 1; min-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .chat-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted); }
     .chat-item:hover, .chat-item.active { background: var(--card); color: var(--text); }
     .chat-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 195px; }
     .del-btn { background: none; border: none; color: var(--muted); cursor: pointer; }
-    .del-btn:hover { color: #ef4444; }
+    .del-btn:hover { color: var(--red); }
     .train-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
     .train-input { display: flex; gap: 5px; }
-    .train-input input { flex: 1; background: #0c0f17; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 12px; outline: none; }
+    .train-input input { flex: 1; background: #0b0e16; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 12px; outline: none; }
     .train-input button { background: var(--accent2); color: #fff; border: none; border-radius: 7px; padding: 0 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .rule-list { max-height: 110px; overflow-y: auto; font-size: 11.5px; color: #cbd5e1; }
     .rule-item { display: flex; justify-content: space-between; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); }
     .rule-item:last-child { border-bottom: none; }
-    .status-box { font-size: 11px; color: var(--muted); background: #0c0f17; border: 1px dashed var(--border); padding: 8px; border-radius: 8px; line-height: 1.4; }
+    .status-box { font-size: 11px; color: var(--muted); background: #0b0e16; border: 1px dashed var(--border); padding: 8px; border-radius: 8px; line-height: 1.45; }
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; gap: 8px; }
     .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -37,45 +37,59 @@
     .menu-btn { display: none; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
     .mode-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .mode-btn[data-mode="extreme"].active { background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6); border-color: transparent; }
+    .mode-btn[data-mode="agent"].active { background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6); border-color: transparent; }
     .mode-btn[data-mode="procoder"].active { background: linear-gradient(135deg, #2563eb, #06b6d4); border-color: transparent; }
     .pack-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
-    .pack-btn { background: #0e121c; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .pack-btn { background: #0c101a; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .pack-btn.active { background: #1e293b; color: #38bdf8; border-color: #38bdf8; }
-    .icon-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; }
-    .icon-btn.on { border-color: var(--accent); color: var(--accent); }
+    .icon-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .icon-btn.on { border-color: #38bdf8; color: #38bdf8; background: #132238; }
     .messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-    .msg { max-width: 90%; padding: 12px 15px; border-radius: 14px; line-height: 1.55; font-size: 14px; word-wrap: break-word; }
+    .msg { max-width: 92%; padding: 12px 15px; border-radius: 14px; line-height: 1.55; font-size: 14px; word-wrap: break-word; }
     .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
-    .msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; width: fit-content; }
+    .msg.user img { display: block; max-width: 240px; max-height: 160px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.25); }
+    .msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; width: fit-content; max-width: 92%; }
     .meta { font-size: 11px; color: var(--muted); margin-bottom: 7px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .badge { background: #22293e; color: #93c5fd; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
+    .workspace-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #0c1220; border: 1px solid #2b3c61; border-radius: 10px; padding: 8px 12px; margin: 10px 0; }
+    .ws-files { font-size: 12px; color: #93c5fd; font-weight: 600; }
+    .ws-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .msg pre { background: #07090e; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; overflow-x: auto; max-width: 100%; }
     .code-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #131826; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); gap: 8px; }
     .code-actions { display: flex; gap: 6px; }
     .c-btn { background: #242c40; color: #fff; border: none; padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; }
     .c-btn.run { background: var(--green); color: #052e16; }
+    .c-btn.zip { background: var(--accent2); color: #fff; }
+    .c-btn.fix { background: #f59e0b; color: #1c1917; }
     .msg pre code { display: block; padding: 11px; font-family: Consolas, monospace; font-size: 13px; color: #e2e8f0; white-space: pre; }
     .msg code.inline { background: #0d1018; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; color: #93c5fd; }
     .msg h3, .msg h4 { margin: 8px 0 4px; }
     .msg ul { margin: 6px 0 6px 20px; }
-    details { margin-top: 8px; background: #0e121c; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; color: var(--muted); }
+    details { margin-top: 8px; background: #0d111b; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; color: var(--muted); }
     summary { cursor: pointer; font-weight: 600; color: #cbd5e1; }
     .composer-wrap { padding: 10px 16px 14px; border-top: 1px solid var(--border); background: var(--panel); }
-    .file-chip { display: none; align-items: center; gap: 8px; background: #1c2438; border: 1px solid var(--accent); color: #bfdbfe; padding: 5px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; width: fit-content; }
-    .composer { display: flex; gap: 8px; align-items: flex-end; }
+    .attach-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .attach-row:empty { display: none; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; background: #1b2439; border: 1px solid var(--accent); color: #bfdbfe; padding: 4px 10px; border-radius: 8px; font-size: 12px; }
+    .chip img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
+    .composer { display: flex; gap: 7px; align-items: flex-end; }
     textarea { flex: 1; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 14px; font-family: inherit; resize: none; min-height: 44px; max-height: 160px; outline: none; }
     textarea:focus { border-color: var(--accent); }
     .send-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 11px 18px; font-weight: 700; cursor: pointer; height: 44px; }
     .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .empty { margin: auto; text-align: center; color: var(--muted); max-width: 560px; padding: 20px; }
+    .empty { margin: auto; text-align: center; color: var(--muted); max-width: 600px; padding: 20px; }
     .empty h2 { color: var(--text); margin-bottom: 8px; font-size: 24px; }
     .starters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
     .starter { background: var(--card); border: 1px solid var(--border); color: #cbd5e1; padding: 8px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; }
     .starter:hover { border-color: var(--accent); color: #fff; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 999; flex-direction: column; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 999; flex-direction: column; }
     .modal.open { display: flex; }
-    .modal-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); }
+    .modal-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .sb-status { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: #064e3b; color: #6ee7b7; font-weight: 700; }
+    .sb-status.err { background: #7f1d1d; color: #fecaca; }
+    .sb-status.heal { background: #78350f; color: #fde68a; }
+    .crash-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 16px; background: #2c1015; border-bottom: 1px solid #ef4444; font-size: 12.5px; color: #fecaca; flex-wrap: wrap; }
+    .crash-bar.show { display: flex; }
     .modal iframe { flex: 1; border: none; background: #000; width: 100%; }
     @media (max-width: 768px) {
       .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; transform: translateX(-100%); }
@@ -87,8 +101,8 @@
 </head>
 <body>
   <aside class="sidebar" id="sidebar">
-    <div class="brand">Nova AI <span class="pill">v4 EXTREME</span></div>
-    <button class="btn-new" onclick="newChat()">+ New Chat</button>
+    <div class="brand">Nova AI <span class="pill">v5 AGENT</span></div>
+    <button class="btn-new" onclick="newChat()">+ New Build</button>
     <div class="sec-title">Your Chats (Private)</div>
     <div class="chat-list" id="chatList"></div>
 
@@ -98,10 +112,10 @@
         <input id="ruleInput" placeholder="Add permanent coding rule..." onkeydown="if(event.key==='Enter')addRule()" />
         <button onclick="addRule()">+ Train</button>
       </div>
-      <div class="rule-list" id="ruleList">No custom rules yet.</div>
+      <div class="rule-list" id="ruleList"></div>
     </div>
 
-    <div class="status-box" id="statusBox">Connecting to Nova Engine...</div>
+    <div class="status-box" id="statusBox">Connecting to Nova v5 Engine...</div>
   </aside>
 
   <main class="main">
@@ -109,20 +123,23 @@
       <div class="top-row">
         <div class="modes">
           <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-          <button class="mode-btn active" data-mode="extreme">🔥 Extreme (3-Stage Debug)</button>
-          <button class="mode-btn" data-mode="procoder">🧠 Pro Coder (GLM 5.3 / 120B)</button>
+          <button class="mode-btn active" data-mode="agent">🔥 Autonomous Agent</button>
+          <button class="mode-btn" data-mode="procoder">🧠 Pro Coder (INTELLECT-4 / GLM)</button>
           <button class="mode-btn" data-mode="fast">⚡ Fast</button>
-          <button class="mode-btn" data-mode="gemini">✨ Gemini 3.8</button>
+          <button class="mode-btn" data-mode="gemini">✨ Gemini 4</button>
           <button class="mode-btn" data-mode="offline" id="offlineBtn">🔌 Offline</button>
         </div>
-        <button class="icon-btn" id="ttsBtn" onclick="toggleTTS()">🔊 Voice: OFF</button>
+        <div style="display:flex; gap:6px;">
+          <button class="icon-btn" id="searchBtn" onclick="toggleSearch()" title="Search live web docs before coding">🌐 Web: OFF</button>
+          <button class="icon-btn" id="ttsBtn" onclick="toggleTTS()">🔊 Voice</button>
+        </div>
       </div>
       <div class="packs">
         <span class="pack-label">Training Pack:</span>
-        <button class="pack-btn active" data-pack="threejs">🏎️ 3D Game (Three.js)</button>
+        <button class="pack-btn active" data-pack="threejs">🏎️ 3D Game</button>
         <button class="pack-btn" data-pack="godot">🕹️ Godot 4</button>
         <button class="pack-btn" data-pack="roblox">🧱 Roblox Luau</button>
-        <button class="pack-btn" data-pack="app">📱 Web/Mobile App</button>
+        <button class="pack-btn" data-pack="app">📱 Web/App</button>
         <button class="pack-btn" data-pack="general">⚙️ General</button>
       </div>
     </header>
@@ -130,15 +147,14 @@
     <section class="messages" id="messages"></section>
 
     <footer class="composer-wrap">
-      <div class="file-chip" id="fileChip">
-        <span id="fileName"></span>
-        <button class="del-btn" onclick="clearFile()">✕</button>
-      </div>
+      <div class="attach-row" id="attachRow"></div>
       <div class="composer">
         <input type="file" id="fileInput" style="display:none" accept=".html,.js,.css,.json,.gd,.lua,.py,.ts,.txt,.md,.cs,.cpp" onchange="handleFile(event)" />
+        <input type="file" id="imgInput" style="display:none" accept="image/*" onchange="handleImageFile(event)" />
         <button class="icon-btn" style="height:44px" title="Attach code file" onclick="document.getElementById('fileInput').click()">📎</button>
+        <button class="icon-btn" style="height:44px" title="Attach screenshot (or press Ctrl+V)" onclick="document.getElementById('imgInput').click()">🖼️</button>
         <button class="icon-btn" id="micBtn" style="height:44px" title="Voice input" onclick="startMic()">🎤</button>
-        <textarea id="input" rows="1" placeholder="Describe a 3D game, Godot system, or full app... (or attach code to debug)"></textarea>
+        <textarea id="input" rows="1" placeholder="Build a 3D game, multi-file app, or paste a screenshot (Ctrl+V) to clone/debug..."></textarea>
         <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
       </div>
     </footer>
@@ -146,22 +162,35 @@
 
   <div class="modal" id="previewModal">
     <div class="modal-bar">
-      <b>▶ Nova Live Sandbox Preview</b>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <b>▶ Nova Self-Healing Sandbox</b>
+        <span class="sb-status" id="sbStatus">🟢 Running Clean</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:12px; color:#cbd5e1; display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="autoHealChk" /> 🤖 Auto-Heal (max 3x)
+        </label>
         <button class="c-btn" onclick="reloadPreview()">↻ Reload</button>
+        <button class="c-btn" onclick="downloadActivePreview()">⬇ Save Fixed HTML</button>
         <button class="c-btn" style="background:#ef4444" onclick="closePreview()">✕ Close</button>
       </div>
+    </div>
+    <div class="crash-bar" id="crashBar">
+      <span id="crashText" style="font-family:Consolas,monospace;"></span>
+      <button class="c-btn fix" id="fixBtn" onclick="triggerAutoFix()">⚡ Auto-Fix Crash</button>
     </div>
     <iframe id="previewFrame" sandbox="allow-scripts allow-pointer-lock allow-modals allow-forms"></iframe>
   </div>
 
   <script>
-    let chats = JSON.parse(localStorage.getItem('nova_chats_v4') || '[]');
+    let chats = JSON.parse(localStorage.getItem('nova_chats_v5') || localStorage.getItem('nova_chats_v4') || '[]');
     let trainingRules = JSON.parse(localStorage.getItem('nova_rules_v4') || '[]');
     let memories = JSON.parse(localStorage.getItem('nova_mems_v3') || '[]');
     let currentId = chats[0]?.id || null;
-    let mode = 'extreme', pack = 'threejs', ttsOn = false, busy = false, attachedFile = null;
-    let codeStore = [], activePreviewCode = '';
+    let mode = 'agent', pack = 'threejs', ttsOn = false, webSearch = false, busy = false;
+    let attachedFile = null, attachedImage = null;
+    let codeStore = [], projectStore = [];
+    let activePreview = { code: '', prompt: '', codeIdx: -1, lastError: '', healCount: 0, fixing: false };
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.onclick = () => {
@@ -180,7 +209,11 @@
     });
 
     function saveLocal() {
-      localStorage.setItem('nova_chats_v4', JSON.stringify(chats.slice(0, 30)));
+      const compact = chats.slice(0, 25).map(c => ({
+        ...c,
+        messages: c.messages.map(m => ({ ...m, image: undefined }))
+      }));
+      try { localStorage.setItem('nova_chats_v5', JSON.stringify(compact)); } catch {}
       localStorage.setItem('nova_rules_v4', JSON.stringify(trainingRules));
       localStorage.setItem('nova_mems_v3', JSON.stringify(memories));
     }
@@ -189,43 +222,253 @@
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    function toggleSearch() {
+      webSearch = !webSearch;
+      const b = document.getElementById('searchBtn');
+      b.textContent = webSearch ? '🌐 Web: ON' : '🌐 Web: OFF';
+      b.classList.toggle('on', webSearch);
+    }
+
+    function toggleTTS() {
+      ttsOn = !ttsOn;
+      document.getElementById('ttsBtn').classList.toggle('on', ttsOn);
+      if (!ttsOn) speechSynthesis.cancel();
+    }
+
     function addRule() {
       const inp = document.getElementById('ruleInput');
       const val = inp.value.trim();
       if (!val) return;
       trainingRules.push({ id: Date.now().toString(), text: val });
       inp.value = '';
-      saveLocal();
-      renderRules();
+      saveLocal(); renderRules();
     }
 
     function delRule(id) {
       trainingRules = trainingRules.filter(r => r.id !== id);
-      saveLocal();
-      renderRules();
+      saveLocal(); renderRules();
     }
 
     function renderRules() {
       const el = document.getElementById('ruleList');
       if (!trainingRules.length) {
-        el.innerHTML = '<span style="color:#8b97b3">Add rules like: "Always add mobile buttons" or "Optimize for 60 FPS".</span>';
+        el.innerHTML = '<span style="color:#8a97b5">Add rules like: "Optimize for 60 FPS on integrated GPU" or "Always add touch controls".</span>';
         return;
       }
       el.innerHTML = trainingRules.map(r => `<div class="rule-item"><span>• ${esc(r.text)}</span><button class="del-btn" onclick="delRule('${r.id}')">✕</button></div>`).join('');
     }
 
-    function renderMarkdown(text) {
+    // PURE ZERO-DEPENDENCY ZIP FILE GENERATOR
+    const crcTable = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function buildZipBlob(files) {
+      const enc = new TextEncoder();
+      const localParts = [], centralParts = [];
+      let offset = 0;
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name.replace(/^\/+/, ''));
+        const dataBytes = enc.encode(f.code);
+        const crc = crc32(dataBytes);
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, dataBytes.length, true); lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true); lh.set(nameBytes, 30);
+        localParts.push(lh, dataBytes);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, dataBytes.length, true); cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true); ch.set(nameBytes, 46);
+        centralParts.push(ch);
+        offset += lh.length + dataBytes.length;
+      }
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+    }
+
+    function downloadProjectZip(projIdx) {
+      const files = projectStore[projIdx];
+      if (!files || !files.length) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(buildZipBlob(files));
+      a.download = 'nova-v5-project.zip';
+      a.click();
+    }
+
+    function runProjectBundle(projIdx, promptText) {
+      const files = projectStore[projIdx] || [];
+      const htmlFile = files.find(f => /\.html?$/i.test(f.name) || f.lang === 'html');
+      if (!htmlFile) return alert('No HTML entry file found in this multi-file project.');
+      let bundled = htmlFile.code;
+      for (const f of files) {
+        if (f === htmlFile) continue;
+        const base = f.name.split('/').pop().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (/\.css$/i.test(f.name) || f.lang === 'css') {
+          const linkRe = new RegExp(`<link[^>]*href=["'][^"']*${base}["'][^>]*>`, 'i'); if (linkRe.test(bundled)) bundled = bundled.replace(linkRe, `<style>\n${f.code}\n</style>`);
+          else bundled = bundled.replace(/<\/head>/i, `<style>\n${f.code}\n</style>\n</head>`); } else if (/\.js$/i.test(f.name) \vert{}\vert{} f.lang === 'js' \vert{}\vert{} f.lang === 'javascript') { const scrRe = new RegExp(`<script[^>]*src=["'][^"']*${base}["'][^>]*>\\s*<\\/script>`, 'i');
+          const safeCode = f.code.replace(/<\/script>/gi, '<\\/script>');
+          if (scrRe.test(bundled)) bundled = bundled.replace(scrRe, `<script type="module">\n${safeCode}\n<\/script>`);
+          else bundled = bundled.replace(/<\/body>/i, `<script type="module">\n${safeCode}\n<\/script>\n</body>`);
+        }
+      }
+      openSandbox(bundled, promptText, -1);
+    }
+
+    function injectErrorInterceptor(html) {
+      const hook = `<script>
+        (function(){
+          function sendErr(msg, line){
+            try { window.parent.postMessage({ type: 'NOVA_SANDBOX_ERROR', message: String(msg), line: line || 0 }, '*'); } catch(e){}
+          }
+          window.onerror = function(msg, src, line, col, err){
+            sendErr((err && err.stack ? err.stack : msg) + (line ? ' (Line ' + line + ')' : ''), line);
+          };
+          window.addEventListener('unhandledrejection', function(e){
+            sendErr('Unhandled Promise Rejection: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)), 0);
+          });
+          const origErr = console.error;
+          console.error = function(){
+            origErr.apply(console, arguments);
+            const txt = Array.from(arguments).map(a => typeof a === 'object' ? (a?.message || JSON.stringify(a)) : String(a)).join(' ');
+            if (txt && !txt.includes('favicon')) sendErr('Console Error: ' + txt, 0);
+          };
+        })();
+      <\/script>`;
+      if (/<head[^>]*>/i.test(html)) return html.replace(/<head([^>]*)>/i, `<head$1>${hook}`);
+      return hook + html;
+    }
+
+    function openSandbox(rawHtml, promptText, codeIdx) {
+      activePreview = { code: rawHtml, prompt: promptText || '', codeIdx, lastError: '', healCount: 0, fixing: false };
+      document.getElementById('crashBar').classList.remove('show');
+      const st = document.getElementById('sbStatus');
+      st.className = 'sb-status';
+      st.textContent = '🟢 Running Clean';
+      document.getElementById('previewFrame').srcdoc = injectErrorInterceptor(rawHtml);
+      document.getElementById('previewModal').classList.add('open');
+    }
+
+    function reloadPreview() {
+      document.getElementById('crashBar').classList.remove('show');
+      const st = document.getElementById('sbStatus');
+      st.className = 'sb-status';
+      st.textContent = '🟢 Running Clean';
+      document.getElementById('previewFrame').srcdoc = injectErrorInterceptor(activePreview.code);
+    }
+
+    function downloadActivePreview() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([activePreview.code], { type: 'text/html' }));
+      a.download = 'nova-healed-build.html';
+      a.click();
+    }
+
+    function closePreview() {
+      document.getElementById('previewModal').classList.remove('open');
+      document.getElementById('previewFrame').srcdoc = '';
+    }
+
+    window.addEventListener('message', e => {
+      if (!e.data || e.data.type !== 'NOVA_SANDBOX_ERROR') return;
+      if (!document.getElementById('previewModal').classList.contains('open')) return;
+      activePreview.lastError = e.data.message;
+      const st = document.getElementById('sbStatus');
+      st.className = 'sb-status err';
+      st.textContent = '🔴 Crash Detected';
+      document.getElementById('crashText').textContent = 'Crash: ' + e.data.message.slice(0, 220);
+      document.getElementById('crashBar').classList.add('show');
+      if (document.getElementById('autoHealChk').checked && activePreview.healCount < 3 && !activePreview.fixing) {
+        triggerAutoFix();
+      }
+    });
+
+    async function triggerAutoFix() {
+      if (activePreview.fixing || !activePreview.lastError) return;
+      activePreview.fixing = true;
+      activePreview.healCount++;
+      const btn = document.getElementById('fixBtn');
+      const st = document.getElementById('sbStatus');
+      btn.disabled = true;
+      btn.textContent = '⚡ Self-Healing...';
+      st.className = 'sb-status heal';
+      st.textContent = `🟡 Auto-Healing Attempt ${activePreview.healCount}/3...`;
+
+      try {
+        const res = await fetch('/api/autofix', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: activePreview.code,
+            error: activePreview.lastError,
+            originalPrompt: activePreview.prompt,
+            pack
+          })
+        });
+        const data = await res.json();
+        if (data.error || !data.fixedCode) throw new Error(data.error || 'Empty fix');
+        activePreview.code = data.fixedCode;
+        if (activePreview.codeIdx >= 0 && codeStore[activePreview.codeIdx]) {
+          codeStore[activePreview.codeIdx].code = data.fixedCode;
+        }
+        activePreview.lastError = '';
+        document.getElementById('crashBar').classList.remove('show');
+        st.className = 'sb-status';
+        st.textContent = `🟢 Healed by ${data.model} (${(data.ms/1000).toFixed(1)}s)`;
+        document.getElementById('previewFrame').srcdoc = injectErrorInterceptor(data.fixedCode);
+      } catch (err) {
+        st.className = 'sb-status err';
+        st.textContent = '🔴 Heal Failed';
+        document.getElementById('crashText').textContent = 'Auto-fix error: ' + err.message;
+      } finally {
+        activePreview.fixing = false;
+        btn.disabled = false;
+        btn.textContent = '⚡ Auto-Fix Crash';
+      }
+    }
+
+    function renderMarkdown(text, promptText) {
       const blocks = [];
-      let t = String(text || '').replace(/```(\w*)\r?\n([\s\S]*?)```/g, (_, lang, code) => {
+      const msgFiles = [];
+      let t = String(text || '').replace(/```([^\r\n`]*)\r?\n([\s\S]*?)```/g, (_, header, code) => {
         const clean = code.replace(/\r?\n$/, '');
+        const parts = header.trim().split(':');
+        const lang = (parts[0] || 'txt').toLowerCase();
+        let filename = parts.slice(1).join(':').trim();
+        if (!filename) {
+          const fm = clean.match(/^(?:\/\/|#|<!--)\s*FILE:\s*([^\s>]+)/i);
+          if (fm) filename = fm[1].trim();
+        }
+        const extMap = { html: 'html', htm: 'html', javascript: 'js', js: 'js', python: 'py', gdscript: 'gd', lua: 'lua', luau: 'lua', css: 'css', json: 'json' };
+        const fallbackName = `file-${msgFiles.length + 1}.${extMap[lang] || 'txt'}`;
+        const displayName = filename || fallbackName;
         const storeIdx = codeStore.length;
-        codeStore.push({ lang: (lang || 'txt').toLowerCase(), code: clean });
-        const canRun = ['html', 'htm', 'svg'].includes((lang || '').toLowerCase()) || clean.trim().startsWith('<!DOCTYPE') || clean.trim().startsWith('<html');
+        codeStore.push({ lang, name: displayName, code: clean, prompt: promptText || '' });
+        msgFiles.push({ lang, name: displayName, code: clean });
+
+        const canRun = ['html', 'htm', 'svg'].includes(lang) || clean.trim().startsWith('<!DOCTYPE') || clean.trim().startsWith('<html');
         const runBtn = canRun ? `<button class="c-btn run" onclick="runPreview(${storeIdx})">▶ Run Live</button>` : '';
         const idx = blocks.length;
-        blocks.push(`<pre><div class="code-head"><span>${esc(lang || 'code')}</span><div class="code-actions">${runBtn}<button class="c-btn" onclick="dlCode(${storeIdx})">⬇ Save</button><button class="c-btn" onclick="copyCode(this,${storeIdx})">Copy</button></div></div><code>${esc(clean)}</code></pre>`);
+        blocks.push(`<pre><div class="code-head"><span>${esc(filename ? `${filename} (${lang})` : lang)}</span><div class="code-actions">${runBtn}<button class="c-btn" onclick="dlCode(${storeIdx})">⬇ Save</button><button class="c-btn" onclick="copyCode(this,${storeIdx})">Copy</button></div></div><code>${esc(clean)}</code></pre>`);
         return `@@CODE_${idx}@@`;
       });
+
       t = esc(t);
       t = t.replace(/`([^`]+)`/g, '<code class="inline">$1</code>');
       t = t.replace(/^### (.*)$/gm, '<h4>$1</h4>');
@@ -236,7 +479,20 @@
       t = t.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
       t = t.replace(/\n/g, '<br>');
       blocks.forEach((b, i) => { t = t.replace(`@@CODE_${i}@@`, b); });
+
+      if (msgFiles.length >= 2) {
+        const projIdx = projectStore.length;
+        projectStore.push(msgFiles);
+        const hasHtml = msgFiles.some(f => /\.html?$/i.test(f.name) || f.lang === 'html');
+        const runBundleBtn = hasHtml ? `<button class="c-btn run" onclick="runProjectBundle(${projIdx}, '${esc(promptText || '').replace(/'/g, '')}')">▶ Run Bundled Project</button>` : '';
+        t = `<div class="workspace-bar"><div class="ws-files">📁 Project Workspace (${msgFiles.length} files): ${esc(msgFiles.map(f => f.name).join(', '))}</div><div class="ws-actions">${runBundleBtn}<button class="c-btn zip" onclick="downloadProjectZip(${projIdx})">⬇ Download .ZIP</button></div></div>` + t;
+      }
       return t;
+    }
+
+    function runPreview(i) {
+      const item = codeStore[i];
+      openSandbox(item.code, item.prompt, i);
     }
 
     function copyCode(btn, i) {
@@ -247,50 +503,67 @@
 
     function dlCode(i) {
       const item = codeStore[i];
-      const extMap = { html: 'html', javascript: 'js', js: 'js', python: 'py', gdscript: 'gd', lua: 'lua', luau: 'lua', css: 'css', json: 'json' };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([item.code], { type: 'text/plain' }));
-      a.download = `nova-v4-build.${extMap[item.lang] || 'txt'}`;
+      a.download = item.name || 'nova-v5-code.txt';
       a.click();
     }
 
-    function runPreview(i) {
-      activePreviewCode = codeStore[i].code;
-      document.getElementById('previewFrame').srcdoc = activePreviewCode;
-      document.getElementById('previewModal').classList.add('open');
-    }
-
-    function reloadPreview() { document.getElementById('previewFrame').srcdoc = activePreviewCode; }
-    function closePreview() {
-      document.getElementById('previewModal').classList.remove('open');
-      document.getElementById('previewFrame').srcdoc = '';
+    function renderAttachChips() {
+      const row = document.getElementById('attachRow');
+      let html = '';
+      if (attachedFile) html += `<div class="chip">📎 ${esc(attachedFile.name)} <button class="del-btn" onclick="attachedFile=null;renderAttachChips()">✕</button></div>`;
+      if (attachedImage) html += `<div class="chip"><img src="${attachedImage}" /> Screenshot attached <button class="del-btn" onclick="attachedImage=null;renderAttachChips()">✕</button></div>`;
+      row.innerHTML = html;
     }
 
     function handleFile(e) {
       const f = e.target.files[0];
       if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        attachedFile = { name: f.name, content: String(reader.result).slice(0, 40000) };
-        document.getElementById('fileName').textContent = `📎 ${f.name}`;
-        document.getElementById('fileChip').style.display = 'flex';
-      };
-      reader.readAsText(f);
+      const r = new FileReader();
+      r.onload = () => { attachedFile = { name: f.name, content: String(r.result).slice(0, 45000) }; renderAttachChips(); };
+      r.readAsText(f);
       e.target.value = '';
     }
 
-    function clearFile() {
-      attachedFile = null;
-      document.getElementById('fileChip').style.display = 'none';
+    function compressImageBlob(blob) {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          attachedImage = c.toDataURL('image/jpeg', 0.82);
+          renderAttachChips();
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(blob);
     }
 
-    function toggleTTS() {
-      ttsOn = !ttsOn;
-      const b = document.getElementById('ttsBtn');
-      b.textContent = ttsOn ? '🔊 Voice: ON' : '🔊 Voice: OFF';
-      b.classList.toggle('on', ttsOn);
-      if (!ttsOn) speechSynthesis.cancel();
+    function handleImageFile(e) {
+      const f = e.target.files[0];
+      if (f) compressImageBlob(f);
+      e.target.value = '';
     }
+
+    document.addEventListener('paste', e => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          compressImageBlob(item.getAsFile());
+          e.preventDefault();
+          break;
+        }
+      }
+    });
 
     function startMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -307,8 +580,7 @@
 
     function newChat() {
       const c = { id: Date.now().toString(), title: 'New Build', messages: [] };
-      chats.unshift(c);
-      currentId = c.id;
+      chats.unshift(c); currentId = c.id;
       saveLocal(); renderSidebar(); renderMessages();
       document.getElementById('sidebar').classList.remove('open');
     }
@@ -340,32 +612,36 @@
     }
 
     function renderMessages() {
-      codeStore = [];
+      codeStore = []; projectStore = [];
       const el = document.getElementById('messages');
       const c = getChat();
       if (!c || !c.messages.length) {
         el.innerHTML = `<div class="empty">
-          <h2>Nova AI v4 — Extreme Dev Studio</h2>
-          <p>3-Stage Autonomous Pipeline (<b>Architect → Frontier Coder → QA Bug Hunter</b>) with specialist game & app training packs.</p>
+          <h2>Nova AI v5 — Autonomous Agent Studio</h2>
+          <p>Frontier Multi-Brain Engine (<b>Gemini 4 Hydrogen • INTELLECT-4 • Flint 1.1 • Nemotron VL • GPT-OSS 120B</b>) with <b>Self-Healing Sandbox</b>, <b>Ctrl+V Vision</b>, and <b>Multi-File .ZIP Export</b>.</p>
           <div class="starters">
-            <button class="starter" onclick="quickPrompt('Build a 3D arcade highway street racing game in Three.js with drift physics, nitro boost, oncoming traffic, neon city buildings, speedometer HUD, and mobile touch buttons.', 'threejs')">🏎️ 3D Street Racing Game</button>
-            <button class="starter" onclick="quickPrompt('Build a Godot 4 3D creature-catcher movement + capture ball throwing system with third-person camera orbit and clean Node tree.', 'godot')">🕹️ Godot 4 Creature System</button>
-            <button class="starter" onclick="quickPrompt('Write a secure Roblox Luau Lucky Block system with weighted loot table, server validation, and neon particle reward popup.', 'roblox')">🧱 Roblox Lucky Block System</button>
-            <button class="starter" onclick="quickPrompt('Build a complete single-file dark neon video-creator dashboard app to track YouTube scripts, upload checklist, and subscriber milestones.', 'app')">📱 Creator Studio App</button>
+            <button class="starter" onclick="quickPrompt('Build a 3D neon highway street racing game in Three.js with smooth drift physics, nitro boost, oncoming traffic, speedometer HUD, and mobile buttons.', 'threejs')">🏎️ 3D Street Racing Game</button>
+            <button class="starter" onclick="quickPrompt('Build a multi-file web app (index.html, style.css, app.js) for a pro Game Dev Task & Asset Tracker with drag-and-drop columns and localStorage.', 'app')">📁 Multi-File App (.ZIP + Live Run)</button>
+            <button class="starter" onclick="quickPrompt('Build a Godot 4 3D creature-catcher movement + throwable capture orb system with full Scene Node Tree and typed GDScript files.', 'godot')">🕹️ Godot 4 Multi-Script System</button>
           </div>
         </div>`;
         return;
       }
+      let lastUserPrompt = '';
       el.innerHTML = c.messages.map(m => {
-        if (m.role === 'user') return `<div class="msg user">${esc(m.content)}</div>`;
+        if (m.role === 'user') {
+          lastUserPrompt = m.content;
+          const imgHtml = m.image ? `<img src="${m.image}" />` : '';
+          return `<div class="msg user">${imgHtml}${esc(m.content)}</div>`;
+        }
         let extra = '';
         if (m.thinking) extra += `<details><summary>Model Reasoning</summary><div style="margin-top:6px;white-space:pre-wrap;">${esc(m.thinking)}</div></details>`;
         if (m.stages && m.stages.length) {
-          extra += `<details><summary>Inspect 3-Stage Engineering Pipeline (${m.stages.length} steps)</summary>${m.stages.map(s => `<div style="margin-top:8px;"><b>${esc(s.stage)}</b><div style="margin-top:3px;white-space:pre-wrap;">${esc(s.text.slice(0, 1800))}</div></div>`).join('<hr style="border-color:#242c40;margin:8px 0;">')}</details>`;
+          extra += `<details><summary>Inspect Autonomous Agent Pipeline (${m.stages.length} steps)</summary>${m.stages.map(s => `<div style="margin-top:8px;"><b>${esc(s.stage)}</b><div style="margin-top:3px;white-space:pre-wrap;">${esc(s.text.slice(0, 1800))}</div></div>`).join('<hr style="border-color:#242d42;margin:8px 0;">')}</details>`;
         }
         return `<div class="msg assistant">
-          <div class="meta"><span class="badge">${esc(m.model || 'Nova AI v4')}</span>${m.ms ? `<span>${(m.ms/1000).toFixed(2)}s</span>` : ''}</div>
-          <div>${renderMarkdown(m.content)}</div>${extra}
+          <div class="meta"><span class="badge">${esc(m.model || 'Nova AI v5')}</span>${m.ms ? `<span>${(m.ms/1000).toFixed(2)}s</span>` : ''}</div>
+          <div>${renderMarkdown(m.content, lastUserPrompt)}</div>${extra}
         </div>`;
       }).join('');
       el.scrollTop = el.scrollHeight;
@@ -375,7 +651,7 @@
       if (busy) return;
       const input = document.getElementById('input');
       const text = input.value.trim();
-      if (!text) return;
+      if (!text && !attachedImage) return;
 
       if (!currentId) newChat();
       const c = getChat();
@@ -386,34 +662,36 @@
           memories.push({ id: Date.now().toString(), text: fact });
           saveLocal();
           c.messages.push({ role: 'user', content: text });
-          c.messages.push({ role: 'assistant', content: `Saved to your private memory: **${fact}**`, model: 'Nova Memory' });
+          c.messages.push({ role: 'assistant', content: `Saved to private memory: **${fact}**`, model: 'Nova Memory' });
           input.value = ''; saveLocal(); renderMessages(); return;
         }
       }
 
-      if (!c.messages.length) c.title = text.slice(0, 32);
+      if (!c.messages.length) c.title = (text || 'Screenshot Build').slice(0, 32);
       const history = [...c.messages];
-      const userLabel = attachedFile ? `${text}\n\n[Attached: ${attachedFile.name}]` : text;
       const filePayload = attachedFile;
-      clearFile();
+      const imgPayload = attachedImage;
+      attachedFile = null; attachedImage = null;
+      renderAttachChips();
 
-      c.messages.push({ role: 'user', content: userLabel });
+      c.messages.push({ role: 'user', content: filePayload ? `${text}\n[Attached: ${filePayload.name}]` : (text || 'Analyze screenshot'), image: imgPayload });
       input.value = '';
       busy = true;
       document.getElementById('sendBtn').disabled = true;
-      c.messages.push({
-        role: 'assistant',
-        content: mode === 'extreme'
-          ? '🔥 Running Extreme 3-Stage Pipeline: **1. Architect Blueprint → 2. Frontier Code Build → 3. QA Bug Hunter** (10–35s)...'
-          : 'Building solution...',
-        model: mode
-      });
+
+      const statusMsg = imgPayload
+        ? '👁️ Analyzing screenshot with Multimodal Vision (Gemini 4 / Nemotron VL)...'
+        : mode === 'agent'
+          ? `🔥 Running Autonomous Agent: ${webSearch ? 'Web Search → ' : ''}Architect → Frontier Coder → Flint 1.1 QA Bug Hunter...`
+          : 'Generating code...';
+
+      c.messages.push({ role: 'assistant', content: statusMsg, model: mode });
       renderSidebar(); renderMessages();
 
       try {
         const res = await fetch('/api/chat', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, history, memories, trainingRules, file: filePayload, mode, pack })
+          body: JSON.stringify({ message: text, history, memories, trainingRules, file: filePayload, image: imgPayload, webSearch, mode, pack })
         });
         const data = await res.json();
         c.messages.pop();
@@ -441,12 +719,12 @@
       renderSidebar(); renderRules(); renderMessages();
       try {
         const info = await (await fetch('/api/info')).json();
-        const activeBrains = Object.entries(info.providers || {}).filter(([,v]) => v).map(([k]) => k.toUpperCase()).join(' + ');
+        const active = Object.entries(info.providers || {}).filter(([,v]) => v).map(([k]) => k.toUpperCase()).join(' + ');
         if (!info.isLocal) {
           document.getElementById('offlineBtn').style.display = 'none';
-          document.getElementById('statusBox').innerHTML = `<b>🌐 Public Cloud Active</b><br>Brains: ${activeBrains || 'Cloud'}`;
+          document.getElementById('statusBox').innerHTML = `<b>🌐 Nova v5 Cloud Active</b><br>Brains: ${active || 'Cloud'}<br>Self-Heal • Vision • .ZIP`;
         } else {
-          document.getElementById('statusBox').innerHTML = `<b>💻 Host Mode</b><br>Brains: ${activeBrains || 'Local OmniRoute'}<br>Docs: ${info.docs.length} file(s)`;
+          document.getElementById('statusBox').innerHTML = `<b>💻 Host Mode (v5)</b><br>Brains: ${active || 'Local'}<br>Docs: ${info.docs.length} file(s)`;
         }
       } catch {
         document.getElementById('statusBox').textContent = 'Connected.';
